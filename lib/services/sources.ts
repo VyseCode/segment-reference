@@ -3,6 +3,13 @@ import RoutingRule from "@/models/RoutingRule";
 import { newId, notFound, serializeDocument } from "./common";
 import type { SourceCreateInput, SourceUpdateInput } from "@/lib/validation";
 
+const sourceAppearance = {
+  web: { icon: "globe", color: "#11a88c" },
+  mobile: { icon: "smartphone", color: "#5468e7" },
+  server: { icon: "braces", color: "#835bd8" },
+  warehouse: { icon: "database", color: "#35a4d5" },
+} as const;
+
 export async function listSources() {
   const sources = await Source.find().sort({ createdAt: 1 }).lean();
   return sources.map(serializeDocument);
@@ -12,6 +19,7 @@ export async function createSource(input: SourceCreateInput) {
   const source = await Source.create({
     _id: newId("src"),
     ...input,
+    ...sourceAppearance[input.category],
     status: "active",
     eventsToday: 0,
     lastSeen: "Waiting for events",
@@ -20,7 +28,10 @@ export async function createSource(input: SourceCreateInput) {
 }
 
 export async function updateSource(id: string, input: SourceUpdateInput) {
-  const source = await Source.findByIdAndUpdate(id, { $set: input }, { new: true, runValidators: true }).lean();
+  const updates = input.category
+    ? { ...input, ...sourceAppearance[input.category] }
+    : input;
+  const source = await Source.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true }).lean();
   if (!source) notFound("Source");
   return serializeDocument(source);
 }

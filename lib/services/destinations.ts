@@ -3,6 +3,13 @@ import RoutingRule from "@/models/RoutingRule";
 import { newId, notFound, serializeDocument } from "./common";
 import type { DestinationCreateInput, DestinationUpdateInput } from "@/lib/validation";
 
+const destinationAppearance = {
+  analytics: { icon: "bar-chart-3", color: "#4569e8" },
+  warehouse: { icon: "database", color: "#4789ef" },
+  marketing: { icon: "megaphone", color: "#3975d5" },
+  engagement: { icon: "send", color: "#dd6e53" },
+} as const;
+
 export async function listDestinations() {
   const destinations = await Destination.find().sort({ createdAt: 1 }).lean();
   return destinations.map(serializeDocument);
@@ -12,6 +19,7 @@ export async function createDestination(input: DestinationCreateInput) {
   const destination = await Destination.create({
     _id: newId("dst"),
     ...input,
+    ...destinationAppearance[input.category],
     status: "active",
     eventsToday: 0,
     deliveryRate: 100,
@@ -21,7 +29,10 @@ export async function createDestination(input: DestinationCreateInput) {
 }
 
 export async function updateDestination(id: string, input: DestinationUpdateInput) {
-  const destination = await Destination.findByIdAndUpdate(id, { $set: input }, { new: true, runValidators: true }).lean();
+  const updates = input.category
+    ? { ...input, ...destinationAppearance[input.category] }
+    : input;
+  const destination = await Destination.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true }).lean();
   if (!destination) notFound("Destination");
   return serializeDocument(destination);
 }

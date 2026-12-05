@@ -59,6 +59,22 @@ export const trackingPlanUpdateSchema = z.object({
   description: z.string().trim().max(240).optional(),
   status: z.enum(["active", "draft"]).optional(),
   events: z.array(planEventSchema).max(50).optional(),
+}).superRefine((plan, context) => {
+  if (!plan.events) return;
+  const names = plan.events.map((event) => event.name.toLowerCase());
+  if (new Set(names).size !== names.length) {
+    context.addIssue({ code: "custom", path: ["events"], message: "Event names must be unique" });
+  }
+  plan.events.forEach((event, eventIndex) => {
+    const properties = event.properties.map((property) => property.name.toLowerCase());
+    if (new Set(properties).size !== properties.length) {
+      context.addIssue({
+        code: "custom",
+        path: ["events", eventIndex, "properties"],
+        message: `Properties in ${event.name} must be unique`,
+      });
+    }
+  });
 });
 
 const filterSchema = z.object({
@@ -85,7 +101,7 @@ export const routingRuleUpdateSchema = z.object({
   sourceId: z.string().min(1).optional(),
   event: z.string().trim().min(2).max(70).optional(),
   filter: filterSchema.optional(),
-  destinationIds: z.array(z.string().min(1)).max(30).optional(),
+  destinationIds: z.array(z.string().min(1)).max(30).min(1, "Select a destination").optional(),
   mappings: z.array(mappingSchema).max(30).optional(),
 });
 export const configUpdateSchema = z.object({

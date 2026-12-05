@@ -27,7 +27,11 @@ export async function deleteTrackingPlan(id: string) {
 export async function validatePlanEvent(planId: string, eventName: string, properties: unknown) {
   const plan = await TrackingPlan.findById(planId).lean();
   if (!plan) notFound("Tracking plan");
-  const expected = plan.events.find((event) => event.name.toLowerCase() === eventName.toLowerCase());
+  const events = plan.events as unknown as Array<{
+    name: string;
+    properties: Array<{ name: string; type: "string" | "number" | "boolean" | "object"; required: boolean }>;
+  }>;
+  const expected = events.find((event) => event.name.toLowerCase() === eventName.toLowerCase());
   if (!expected) {
     return { valid: false, errors: [`${eventName} is not defined in this tracking plan`] };
   }
