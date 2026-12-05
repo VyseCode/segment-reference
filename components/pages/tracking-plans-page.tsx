@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
   Check,
   ChevronRight,
   CircleHelp,
   Code2,
-  FilePlus2,
   Pencil,
   Plus,
   ShieldCheck,
@@ -48,10 +47,6 @@ export function TrackingPlansPage() {
 
   const selected = plansApi.data?.find((plan) => plan.id === selectedId) ?? plansApi.data?.[0] ?? null;
   const eventCount = useMemo(() => plansApi.data?.reduce((sum, plan) => sum + plan.events.length, 0) ?? 0, [plansApi.data]);
-
-  useEffect(() => {
-    if (selected && selected.id !== selectedId) setSelectedId(selected.id);
-  }, [selected, selectedId]);
 
   async function createPlan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

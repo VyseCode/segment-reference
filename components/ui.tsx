@@ -8,8 +8,8 @@ import {
   Database,
   Globe2,
   Megaphone,
+  Send,
   Smartphone,
-  SquareCode,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,7 +22,7 @@ const iconMap: Record<string, LucideIcon> = {
   megaphone: Megaphone,
   smartphone: Smartphone,
   "chart-no-axes-combined": BarChart3,
-  send: SquareCode,
+  send: Send,
 };
 
 export function BrandIcon({ size = 22 }: { size?: number }) {

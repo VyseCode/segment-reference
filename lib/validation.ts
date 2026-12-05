@@ -26,6 +26,7 @@ export const sourceUpdateSchema = z.object({
 export const destinationCreateSchema = z.object({
   name: shortName,
   category: destinationCategory,
+  sourceIds: z.array(z.string().min(1)).max(30).default([]),
 });
 export const destinationUpdateSchema = z.object({
   name: shortName.optional(),

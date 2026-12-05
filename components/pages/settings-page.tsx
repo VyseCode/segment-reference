@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   Check,
   Globe2,
@@ -15,23 +15,20 @@ import type { AppConfig } from "@/lib/ui-types";
 
 export function SettingsPage() {
   const configApi = useApi<AppConfig>("/api/config");
-  const [workspaceName, setWorkspaceName] = useState("");
-  const [region, setRegion] = useState<"us" | "eu">("us");
-  const [retention, setRetention] = useState(30);
-  const [sampleRate, setSampleRate] = useState(100);
-  const [timezone, setTimezone] = useState("America/Los_Angeles");
+  if (configApi.loading || !configApi.data) return <LoadingState label="Loading workspace settings…" />;
+  if (configApi.error) return <ErrorState message={configApi.error} retry={() => void configApi.reload()} />;
+  return <SettingsForm key={configApi.data.id} config={configApi.data} />;
+}
+
+function SettingsForm({ config }: { config: AppConfig }) {
+  const [workspaceName, setWorkspaceName] = useState(config.workspaceName);
+  const [region, setRegion] = useState<"us" | "eu">(config.region);
+  const [retention, setRetention] = useState(config.eventRetentionDays);
+  const [sampleRate, setSampleRate] = useState(config.sampleRate);
+  const [timezone, setTimezone] = useState(config.timezone);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [problem, setProblem] = useState("");
-
-  useEffect(() => {
-    if (!configApi.data) return;
-    setWorkspaceName(configApi.data.workspaceName);
-    setRegion(configApi.data.region);
-    setRetention(configApi.data.eventRetentionDays);
-    setSampleRate(configApi.data.sampleRate);
-    setTimezone(configApi.data.timezone);
-  }, [configApi.data]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,7 +41,6 @@ export function SettingsPage() {
         body: { workspaceName, region, eventRetentionDays: retention, sampleRate, timezone },
       });
       setSaved(true);
-      await configApi.reload();
       window.setTimeout(() => setSaved(false), 2500);
     } catch (issue) {
       setProblem(issue instanceof Error ? issue.message : "Could not save workspace settings");
@@ -52,9 +48,6 @@ export function SettingsPage() {
       setSaving(false);
     }
   }
-
-  if (configApi.loading) return <LoadingState label="Loading workspace settings…" />;
-  if (configApi.error) return <ErrorState message={configApi.error} retry={() => void configApi.reload()} />;
 
   return (
     <div className="page-stack settings-page">

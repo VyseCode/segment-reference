@@ -20,6 +20,7 @@ const operators = [
   { value: "contains", label: "contains" },
   { value: "greater_than", label: "greater than" },
 ] as const;
+const emptyRules: RoutingRule[] = [];
 
 function parseMappings(value: string) {
   if (!value.trim()) return [];
@@ -38,7 +39,7 @@ export function RoutingPage() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const [filterMode, setFilterMode] = useState<"all" | "active" | "paused">("all");
-  const rules = rulesApi.data ?? [];
+  const rules = rulesApi.data ?? emptyRules;
   const visible = useMemo(() => rules.filter((rule) => filterMode === "all" || (filterMode === "active" ? rule.enabled : !rule.enabled)), [rules, filterMode]);
 
   async function saveRule(event: FormEvent<HTMLFormElement>) {

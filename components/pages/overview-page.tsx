@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   Activity,
-  ArrowDownRight,
   ArrowUpRight,
   ChevronRight,
   CircleCheck,
@@ -12,7 +11,7 @@ import {
   Plus,
 } from "lucide-react";
 import { useApi } from "@/components/use-api";
-import { Badge, Button, ErrorState, LoadingState, ProductIcon, StatusBadge } from "@/components/ui";
+import { Badge, ErrorState, LoadingState, ProductIcon, StatusBadge } from "@/components/ui";
 import type { EventItem, Overview, Source } from "@/lib/ui-types";
 import { sampleEvents } from "@/lib/fixtures";
 

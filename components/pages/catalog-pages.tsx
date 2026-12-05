@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   Check,
-  ChevronDown,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -13,7 +13,7 @@ import {
   Zap,
 } from "lucide-react";
 import { apiRequest, useApi } from "@/components/use-api";
-import { Badge, Button, EmptyState, ErrorState, Field, LoadingState, Modal, ProductIcon, StatusBadge } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Field, LoadingState, Modal, ProductIcon, StatusBadge } from "@/components/ui";
 import type { Destination, Source } from "@/lib/ui-types";
 
 type SourceCategory = Source["category"];
@@ -37,6 +37,7 @@ function categoryLabel(category: string) {
 }
 
 export function SourcesPage() {
+  const router = useRouter();
   const { data: sources, loading, error, reload } = useApi<Source[]>("/api/sources");
   const [dialog, setDialog] = useState<Source | "new" | null>(null);
   const [query, setQuery] = useState("");
@@ -88,7 +89,7 @@ export function SourcesPage() {
   return (
     <div className="page-stack">
       <div className="catalog-toolbar">
-        <div className="catalog-tabs"><button className={`catalog-tab ${categoryFilter === "all" ? "active" : ""}`} onClick={() => setCategoryFilter("all")}>All sources <span>{sources?.length ?? "—"}</span></button><button className={`catalog-tab ${categoryFilter === "web" ? "active" : ""}`} onClick={() => setCategoryFilter("web")}>Web <span>{sources?.filter((item) => item.category === "web").length ?? 0}</span></button><button className={`catalog-tab ${categoryFilter === "mobile" ? "active" : ""}`} onClick={() => setCategoryFilter("mobile")}>Mobile <span>{sources?.filter((item) => item.category === "mobile").length ?? 0}</span></button><button className={`catalog-tab ${categoryFilter === "server" ? "active" : ""}`} onClick={() => setCategoryFilter("server")}>Server</button></div>
+        <div className="catalog-tabs"><button className={`catalog-tab ${categoryFilter === "all" ? "active" : ""}`} onClick={() => setCategoryFilter("all")}>All sources <span>{sources?.length ?? "—"}</span></button><button className={`catalog-tab ${categoryFilter === "web" ? "active" : ""}`} onClick={() => setCategoryFilter("web")}>Web <span>{sources?.filter((item) => item.category === "web").length ?? 0}</span></button><button className={`catalog-tab ${categoryFilter === "mobile" ? "active" : ""}`} onClick={() => setCategoryFilter("mobile")}>Mobile <span>{sources?.filter((item) => item.category === "mobile").length ?? 0}</span></button><button className={`catalog-tab ${categoryFilter === "server" ? "active" : ""}`} onClick={() => setCategoryFilter("server")}>Server</button><button className={`catalog-tab ${categoryFilter === "warehouse" ? "active" : ""}`} onClick={() => setCategoryFilter("warehouse")}>Warehouse</button></div>
         <div className="catalog-toolbar-actions">
           <label className="search-control"><Search size={15} /><input placeholder="Search sources" value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>/</kbd></label>
           <Button variant="primary" icon={Plus} onClick={() => { setProblem(""); setDialog("new"); }}>Add source</Button>
@@ -112,7 +113,7 @@ export function SourcesPage() {
               <div className="source-key-preview"><span className="key-prefix">Source ID</span><code>{source.id}</code><button aria-label={`Copy ${source.name} source ID`} onClick={() => void navigator.clipboard?.writeText(source.id)}><Check size={13} /></button></div>
               <div className="catalog-card-stats"><div><strong>{source.eventsToday.toLocaleString()}</strong><small>events today</small></div><div><strong>{source.lastSeen}</strong><small>last event</small></div></div>
               <div className="catalog-card-footer">
-                <button className="card-link" onClick={() => window.location.assign(`/events?sourceId=${source.id}`)}>View events <ArrowUpRight size={13} /></button>
+                <button className="card-link" onClick={() => router.push(`/events?sourceId=${source.id}`)}>View events <ArrowUpRight size={13} /></button>
                 <div className="card-actions">
                   <button className={`switch ${source.status === "active" ? "on" : ""}`} role="switch" aria-checked={source.status === "active"} aria-label={`${source.status === "active" ? "Disable" : "Enable"} ${source.name}`} onClick={() => void toggle(source)}><span /></button>
                   <button className="mini-action" aria-label={`Rename ${source.name}`} onClick={() => { setProblem(""); setDialog(source); }}><Pencil size={14} /></button>
@@ -139,6 +140,7 @@ export function SourcesPage() {
 }
 
 export function DestinationsPage() {
+  const router = useRouter();
   const destinationsApi = useApi<Destination[]>("/api/destinations");
   const sourcesApi = useApi<Source[]>("/api/sources");
   const { data: destinations, loading, error, reload } = destinationsApi;
@@ -193,7 +195,7 @@ export function DestinationsPage() {
   return (
     <div className="page-stack">
       <div className="catalog-toolbar">
-        <div className="catalog-tabs"><button className={`catalog-tab ${categoryFilter === "all" ? "active" : ""}`} onClick={() => setCategoryFilter("all")}>All destinations <span>{destinations?.length ?? "—"}</span></button><button className={`catalog-tab ${categoryFilter === "analytics" ? "active" : ""}`} onClick={() => setCategoryFilter("analytics")}>Analytics <span>{destinations?.filter((item) => item.category === "analytics").length ?? 0}</span></button><button className={`catalog-tab ${categoryFilter === "warehouse" ? "active" : ""}`} onClick={() => setCategoryFilter("warehouse")}>Warehouses <span>{destinations?.filter((item) => item.category === "warehouse").length ?? 0}</span></button><button className={`catalog-tab ${categoryFilter === "marketing" ? "active" : ""}`} onClick={() => setCategoryFilter("marketing")}>Marketing</button></div>
+        <div className="catalog-tabs"><button className={`catalog-tab ${categoryFilter === "all" ? "active" : ""}`} onClick={() => setCategoryFilter("all")}>All destinations <span>{destinations?.length ?? "—"}</span></button><button className={`catalog-tab ${categoryFilter === "analytics" ? "active" : ""}`} onClick={() => setCategoryFilter("analytics")}>Analytics <span>{destinations?.filter((item) => item.category === "analytics").length ?? 0}</span></button><button className={`catalog-tab ${categoryFilter === "warehouse" ? "active" : ""}`} onClick={() => setCategoryFilter("warehouse")}>Warehouses <span>{destinations?.filter((item) => item.category === "warehouse").length ?? 0}</span></button><button className={`catalog-tab ${categoryFilter === "marketing" ? "active" : ""}`} onClick={() => setCategoryFilter("marketing")}>Marketing</button><button className={`catalog-tab ${categoryFilter === "engagement" ? "active" : ""}`} onClick={() => setCategoryFilter("engagement")}>Engagement</button></div>
         <div className="catalog-toolbar-actions">
           <label className="search-control"><Search size={15} /><input placeholder="Search destinations" value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>/</kbd></label>
           <Button variant="primary" icon={Plus} onClick={() => { setProblem(""); setDialog("new"); }}>Add destination</Button>
@@ -214,7 +216,7 @@ export function DestinationsPage() {
                 <div className="destination-quality"><div><strong>{destination.deliveryRate.toFixed(2)}%</strong><small>delivery success</small></div><div className="quality-indicator"><span style={{ width: `${Math.min(destination.deliveryRate, 100)}%` }} /></div></div>
                 <div className="connected-source-list">{connectedSources.length ? connectedSources.slice(0, 3).map((source) => <span className="source-chip" key={source.id}><span style={{ background: source.color }} />{source.name}</span>) : <span className="muted-copy">No sources mapped yet</span>}</div>
                 <div className="catalog-card-stats"><div><strong>{destination.eventsToday.toLocaleString()}</strong><small>events today</small></div><div><strong>{destination.status === "active" ? "Operational" : "Paused"}</strong><small>connection status</small></div></div>
-                <div className="catalog-card-footer"><button className="card-link" onClick={() => window.location.assign(`/routing`)}>Manage mappings <ArrowUpRight size={13} /></button><div className="card-actions"><button className={`switch ${destination.status === "active" ? "on" : ""}`} role="switch" aria-checked={destination.status === "active"} aria-label={`${destination.status === "active" ? "Disable" : "Enable"} ${destination.name}`} onClick={() => void toggle(destination)}><span /></button><button className="mini-action" aria-label={`Edit ${destination.name}`} onClick={() => { setProblem(""); setDialog(destination); }}><Pencil size={14} /></button><button className="mini-action danger-action" aria-label={`Delete ${destination.name}`} onClick={() => void remove(destination)}><Trash2 size={14} /></button></div></div>
+                <div className="catalog-card-footer"><button className="card-link" onClick={() => router.push("/routing")}>Manage mappings <ArrowUpRight size={13} /></button><div className="card-actions"><button className={`switch ${destination.status === "active" ? "on" : ""}`} role="switch" aria-checked={destination.status === "active"} aria-label={`${destination.status === "active" ? "Disable" : "Enable"} ${destination.name}`} onClick={() => void toggle(destination)}><span /></button><button className="mini-action" aria-label={`Edit ${destination.name}`} onClick={() => { setProblem(""); setDialog(destination); }}><Pencil size={14} /></button><button className="mini-action danger-action" aria-label={`Delete ${destination.name}`} onClick={() => void remove(destination)}><Trash2 size={14} /></button></div></div>
               </article>
             );
           })}

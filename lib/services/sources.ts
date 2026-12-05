@@ -1,4 +1,5 @@
 import Source from "@/models/Source";
+import Destination from "@/models/Destination";
 import RoutingRule from "@/models/RoutingRule";
 import { newId, notFound, serializeDocument } from "./common";
 import type { SourceCreateInput, SourceUpdateInput } from "@/lib/validation";
@@ -39,6 +40,9 @@ export async function updateSource(id: string, input: SourceUpdateInput) {
 export async function deleteSource(id: string) {
   const source = await Source.findByIdAndDelete(id).lean();
   if (!source) notFound("Source");
-  await RoutingRule.deleteMany({ sourceId: id });
+  await Promise.all([
+    RoutingRule.deleteMany({ sourceId: id }),
+    Destination.updateMany({ sourceIds: id }, { $pull: { sourceIds: id } }),
+  ]);
   return { id };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
   Activity,
   ChevronDown,
@@ -32,12 +32,8 @@ export function EventsPage({ initialQuery = "", initialSource = "all" }: { initi
   const searchPath = useMemo(() => `/api/events?q=${encodeURIComponent(query)}&sourceId=${encodeURIComponent(sourceFilter)}&event=${encodeURIComponent(eventFilter)}`, [query, sourceFilter, eventFilter]);
   const eventsApi = useApi<{ data: EventItem[]; count: number; fixtureOnly: true }>(searchPath);
   const sourcesApi = useApi<Source[]>("/api/sources");
-  const events = eventsApi.data?.data ?? [];
+  const events = useMemo(() => eventsApi.data?.data ?? [], [eventsApi.data]);
   const selected = events.find((event) => event.id === selectedId) ?? events[0];
-
-  useEffect(() => {
-    if (events.length && !events.some((event) => event.id === selectedId)) setSelectedId(events[0].id);
-  }, [events, selectedId]);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

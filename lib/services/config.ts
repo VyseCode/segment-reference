@@ -21,7 +21,7 @@ export async function getConfig() {
 export async function updateConfig(input: ConfigUpdateInput) {
   const config = await AppConfig.findOneAndUpdate(
     { _id: "workspace" },
-    { $set: input, $setOnInsert: { _id: "workspace", ...initialConfig } },
+    { $set: input, $setOnInsert: { _id: "workspace" } },
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
   ).lean();
   return { id: config._id, ...config };

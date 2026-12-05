@@ -1,5 +1,6 @@
 import Destination from "@/models/Destination";
 import RoutingRule from "@/models/RoutingRule";
+import Source from "@/models/Source";
 import { newId, notFound, serializeDocument } from "./common";
 import type { DestinationCreateInput, DestinationUpdateInput } from "@/lib/validation";
 
@@ -15,7 +16,13 @@ export async function listDestinations() {
   return destinations.map(serializeDocument);
 }
 
+async function assertSources(sourceIds: string[]) {
+  const sources = await Source.find({ _id: { $in: sourceIds } }).select("_id").lean();
+  if (sources.length !== sourceIds.length) throw new Error("Choose existing sources");
+}
+
 export async function createDestination(input: DestinationCreateInput) {
+  await assertSources(input.sourceIds);
   const destination = await Destination.create({
     _id: newId("dst"),
     ...input,
@@ -23,12 +30,13 @@ export async function createDestination(input: DestinationCreateInput) {
     status: "active",
     eventsToday: 0,
     deliveryRate: 100,
-    sourceIds: [],
+    sourceIds: input.sourceIds,
   });
   return serializeDocument(destination.toObject());
 }
 
 export async function updateDestination(id: string, input: DestinationUpdateInput) {
+  if (input.sourceIds) await assertSources(input.sourceIds);
   const updates = input.category
     ? { ...input, ...destinationAppearance[input.category] }
     : input;
@@ -40,11 +48,7 @@ export async function updateDestination(id: string, input: DestinationUpdateInpu
 export async function deleteDestination(id: string) {
   const destination = await Destination.findByIdAndDelete(id).lean();
   if (!destination) notFound("Destination");
-  const remaining = await Destination.countDocuments();
-  if (remaining > 0) {
-    await RoutingRule.updateMany({ destinationIds: id }, { $pull: { destinationIds: id } });
-  } else {
-    await RoutingRule.deleteMany({ destinationIds: id });
-  }
+  await RoutingRule.updateMany({ destinationIds: id }, { $pull: { destinationIds: id } });
+  await RoutingRule.deleteMany({ destinationIds: { $size: 0 } });
   return { id };
 }
