@@ -8,5 +8,5 @@ export async function GET(request: Request) {
     sourceId: searchParams.get("sourceId") ?? undefined,
     event: searchParams.get("event") ?? undefined,
   });
-  return NextResponse.json({ data, count: data.length, fixtureOnly: true });
+  return NextResponse.json({ data: { data, count: data.length, fixtureOnly: true } });
 }
